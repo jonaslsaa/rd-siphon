@@ -1,30 +1,62 @@
-<img src="extension/icons/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <img src="extension/icons/icon.svg" width="88" height="88" alt="">
+</p>
+<h1 align="center">RD-Siphon</h1>
+<p align="center">
+  Click a magnet link, get a Real-Debrid direct download.<br>
+  A small, fast Chrome extension with no build step, no dependencies and no tracking.
+</p>
+<p align="center">
+  <a href="https://github.com/jonaslsaa/rd-siphon/releases/latest"><b>Download the latest release</b></a>
+  &nbsp;·&nbsp; <a href="#install">Install</a>
+  &nbsp;·&nbsp; <a href="store/PRIVACY.md">Privacy</a>
+</p>
 
-# RD-Siphon
+![Click a magnet link and RD-Siphon checks Real-Debrid for you](store/screenshot-1.png)
 
-A lightweight Chrome extension (Manifest V3) that sends `magnet:` links to Real-Debrid. Click a magnet and a small toast tells you whether Real-Debrid already has it; if it does, you get a direct download, and if not, you choose between letting Real-Debrid fetch it or handing it to your torrent client.
+## What it does
 
-No build step and no dependencies.
+Real-Debrid can turn a torrent into an ordinary HTTPS download, but getting a magnet link there normally means copying it, opening their site and pasting it in. RD-Siphon removes those steps.
+
+Click a magnet link on any page and a toast in the corner checks your Real-Debrid account:
+
+- **Already cached:** download it in your browser with one click. Turn on *Auto-download when cached* and you skip the click as well.
+- **Not cached:** see live progress and seeders, then choose. *Finish on RD & Auto-Download* keeps going in the background and starts the download when it is ready, even if you close the tab. *Use Local Client* hands the link to your own torrent client.
+
+![Not cached: watch progress, wait on Real-Debrid or use your own client](store/screenshot-2.png)
+
+### Also
+
+- **Shift+Click** a magnet link to skip RD-Siphon and open your torrent client as usual.
+- **Right-click** a magnet link, or a selected info hash, and choose *Send to Real-Debrid*.
+- **Check Clipboard** in the popup picks up a magnet link or bare info hash you copied.
+- **One-click sign-in** through Real-Debrid's device authorisation. You never type a password into the extension. Pasting a private API token works too.
+- **Leaves no mess.** Real-Debrid has no read-only cache check any more, so the extension has to add a magnet to learn its status. It removes that torrent again whenever you do not use it: closing the toast, choosing your local client, or a dead magnet.
+- **Light and dark mode**, and a toast that page styles cannot break.
 
 ## Install
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and pick the `extension/` folder.
-3. Click the toolbar icon, then **Connect Real-Debrid**, and approve in the tab that opens.
+The Chrome Web Store listing is in review. Until it is live, install it by hand; it takes a minute.
 
-## Use
+1. Download `rd-siphon-<version>.zip` from the [latest release](https://github.com/jonaslsaa/rd-siphon/releases/latest) and unzip it. Keep the folder somewhere permanent, because Chrome loads the extension from it every time it starts.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the unzipped `rd-siphon` folder.
+4. Click the RD-Siphon toolbar icon, then **Connect Real-Debrid**, and approve in the tab that opens.
 
-- **Click a magnet link.** A toast in the bottom-right corner checks Real-Debrid.
-  - **Cached:** *Direct Download* or *Local Client*. With *Auto-download when cached* on, the download starts at once.
-  - **Not cached:** live progress and seeders, with *Finish on RD & Auto-Download* (keeps going in the background and downloads when ready) or *Use Local Client*.
-- **Shift+Click** skips the extension and opens the magnet in your torrent client.
-- **Right-click** a magnet link, or a selected info hash, and choose *Send to Real-Debrid*.
-- **Check Clipboard** in the popup picks up a magnet link or bare info hash you copied.
-- The popup lists transfers waiting on Real-Debrid, with progress and cancel.
+To update, replace the folder's contents with a newer release and press the reload button on the extension's card. Works in Chrome 120 or later and other Chromium browsers (Edge, Brave, Vivaldi). A Real-Debrid premium account is required.
 
-Real-Debrid has no read-only cache check any more, so the extension adds the magnet to learn its status. It removes that torrent again whenever you do not use it: closing the toast, choosing the local client, or a dead magnet.
+## Privacy
+
+RD-Siphon talks to Real-Debrid and nothing else. Your sign-in tokens stay in your browser, there are no analytics, and the extension does not read the pages you visit; it only notices clicks on `magnet:` links. The full policy is in [store/PRIVACY.md](store/PRIVACY.md).
+
+## Good to know
+
+- Multi-file torrents that include non-video files arrive as a single archive. That is how Real-Debrid packages them when every file is selected.
+- Real-Debrid's shared open-source sign-in is rate-limited across every app that uses it. If sign-in is refused, wait a minute and try again, or paste your private API token instead.
 
 ## Develop
+
+There is nothing to build. Load `extension/` unpacked and edit the files.
 
 ```
 npm test                      # unit tests (node:test, no dependencies)
@@ -32,4 +64,8 @@ open dev/toast-preview.html   # every toast state, light and dark
 open dev/popup-preview.html   # every popup state
 ```
 
-`dev/magnets.html` is a page of test links (serve it over http so the content script runs). The design is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+`dev/magnets.html` is a page of test links covering the awkward cases (shadow DOM, dynamically added links, nested elements). Serve it over http so the content script runs. The design is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Licence
+
+[MIT](LICENSE). RD-Siphon is an independent project and is not affiliated with Real-Debrid.
