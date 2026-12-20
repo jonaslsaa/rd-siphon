@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- The real popup booted with a stubbed chrome object. Embedded by
+     popup-preview.html; also works on its own: popup-frame.html?state=premium&theme=dark -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>RD-Siphon popup (preview frame)</title>
+    <link rel="stylesheet" href="../extension/src/popup/popup.css" />
+  </head>
+  <body>
+    <div id="app" class="pp-app" aria-busy="true"></div>
+
+    <script src="../extension/src/shared/protocol.js"></script>
+    <script src="../extension/src/shared/util.js"></script>
+    <script src="../extension/src/shared/client.js"></script>
+    <script src="../extension/src/ui/tokens.js"></script>
+    <script src="../extension/src/ui/jobcard.js"></script>
+    <script src="popup-fixtures.js"></script>
+    <script src="popup-frame.js"></script>
+    <script src="../extension/src/popup/popup.js"></script>
+  </body>
+</html>

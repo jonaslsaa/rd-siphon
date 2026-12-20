@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "RD-Siphon",
+  "version": "0.1.0",
+  "description": "Click a magnet link, get a Real-Debrid direct download. Checks the cache, falls back to your torrent client.",
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "RD-Siphon",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/sw.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "contextMenus",
+    "downloads",
+    "notifications",
+    "clipboardRead",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://real-debrid.com/*",
+    "https://*.real-debrid.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "src/shared/protocol.js",
+        "src/shared/util.js",
+        "src/shared/client.js",
+        "src/ui/tokens.js",
+        "src/ui/jobcard.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}

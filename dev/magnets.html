@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RD-Siphon magnet test page</title>
+<style>
+  :root { color-scheme: light dark; --muted: #6b7280; --line: rgba(127,127,127,.25); }
+  body { margin: 0 auto; max-width: 760px; padding: 32px 20px 120px; font: 15px/1.55 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 14px; margin: 0 0 6px; }
+  p.lede, .hint { color: var(--muted); }
+  .hint { font-size: 13px; margin: 4px 0 0; }
+  ol { padding: 0; list-style: none; counter-reset: c; }
+  ol > li { counter-increment: c; border-top: 1px solid var(--line); padding: 14px 0; }
+  ol > li > h2::before { content: counter(c) ". "; color: var(--muted); }
+  code, .hash { font: 13px ui-monospace, Menlo, monospace; }
+  .hash { padding: 2px 4px; border-radius: 4px; background: rgba(127,127,127,.14); word-break: break-all; }
+  a.btnlike { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); text-decoration: none; color: inherit; }
+  a.btnlike svg { width: 16px; height: 16px; }
+  .shadow-host { display: block; }
+  /* Hostile page CSS: the toast must be immune to all of this. */
+  .hostile *, rds-siphon-toasts { font-family: "Comic Sans MS", cursive !important; color: red !important; }
+  html > :not(head):not(body) { opacity: .3 !important; filter: blur(2px) !important; }
+</style>
+</head>
+<body>
+<h1>RD-Siphon magnet test page</h1>
+<p class="lede">Manual test cases for click interception. All valid links point at Blender open movies (Creative Commons), so they are safe to send to Real-Debrid. Shift+Click any link to bypass RD-Siphon and hand it to your torrent client; middle-click should behave like a click and must not open a blank tab.</p>
+
+<ol>
+  <li>
+    <h2>Plain link</h2>
+    <a href="magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&amp;dn=Big+Buck+Bunny&amp;tr=udp%3A%2F%2Fexplodie.org%3A6969&amp;tr=wss%3A%2F%2Ftracker.openwebtorrent.com">Big Buck Bunny</a>
+    <p class="hint">Expect: toast, page does not navigate.</p>
+  </li>
+
+  <li>
+    <h2>Inside an open shadow root</h2>
+    <div class="shadow-host" id="shadow-host"></div>
+    <p class="hint">Expect: toast (found through <code>composedPath()</code>).</p>
+  </li>
+
+  <li>
+    <h2>Added dynamically after 1 s</h2>
+    <div id="dynamic"><span class="hint">loading…</span></div>
+    <p class="hint">Expect: toast.</p>
+  </li>
+
+  <li>
+    <h2>target="_blank"</h2>
+    <a href="magnet:?xt=urn:btih:209c8226b299b308beaf2b9cd3fb49212dbd13ec&amp;dn=Tears+of+Steel&amp;tr=wss%3A%2F%2Ftracker.webtorrent.dev" target="_blank" rel="noopener">Tears of Steel (opens in new tab)</a>
+    <p class="hint">Expect: toast, no blank tab.</p>
+  </li>
+
+  <li>
+    <h2>Nested elements inside the &lt;a&gt;</h2>
+    <a class="btnlike" href="magnet:?xt=urn:btih:c9e15763f722f23e98a29decdfae341b98d53056&amp;dn=Cosmos+Laundromat&amp;tr=wss%3A%2F%2Ftracker.webtorrent.dev">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>
+      <span><strong>Cosmos Laundromat</strong> <em>(2.2&nbsp;GB)</em></span>
+    </a>
+    <p class="hint">Click the icon, the bold text and the italic text. Expect: toast every time.</p>
+  </li>
+
+  <li>
+    <h2>Uppercase MAGNET: scheme</h2>
+    <a href="MAGNET:?xt=urn:btih:08ADA5A7A6183AAE1E09D831DF6748D566095A10&amp;dn=Sintel">Sintel (uppercase)</a>
+    <p class="hint">Expect: toast (scheme is case-insensitive; hash normalised to lowercase).</p>
+  </li>
+
+  <li>
+    <h2>SVG &lt;a&gt; and image-map &lt;area&gt;</h2>
+    <svg width="220" height="40" viewBox="0 0 220 40" role="img" aria-label="SVG magnet link">
+      <a href="magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&amp;dn=Big+Buck+Bunny+(SVG)">
+        <rect x="0.5" y="0.5" width="219" height="39" rx="8" fill="rgba(10,157,108,.12)" stroke="currentColor" stroke-opacity=".3"/>
+        <text x="16" y="25" fill="currentColor" font-size="14">SVG link: Big Buck Bunny</text>
+      </a>
+    </svg>
+    <br>
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='40'%3E%3Crect width='220' height='40' rx='8' fill='%23888' fill-opacity='.2'/%3E%3Ctext x='16' y='25' font-family='sans-serif' font-size='14'%3EImage map: Sintel%3C/text%3E%3C/svg%3E" width="220" height="40" usemap="#map" alt="Image map with a magnet area">
+    <map name="map"><area shape="rect" coords="0,0,220,40" href="magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&amp;dn=Sintel+(area)" alt="Sintel"></map>
+    <p class="hint">Expect: toast for both.</p>
+  </li>
+
+  <li>
+    <h2>Base32 info hash</h2>
+    <a href="magnet:?xt=urn:btih:3WBFL3G4PSSV7MF37AJSHWDQMLNR63I4&amp;dn=Big+Buck+Bunny+(base32)">Big Buck Bunny (base32 btih)</a>
+    <p class="hint">Expect: toast; same torrent as case 1 (same hash, so it focuses that toast if it is still open).</p>
+  </li>
+
+  <li>
+    <h2>Invalid magnet (no btih)</h2>
+    <a href="magnet:?dn=No+Hash+Here&amp;tr=udp%3A%2F%2Ftracker.example%3A1337">Magnet without an info hash</a>
+    <p class="hint">Expect: no toast; the browser handles it as usual.</p>
+  </li>
+
+  <li>
+    <h2>Page script that also listens for clicks</h2>
+    <a id="spa" href="magnet:?xt=urn:btih:209c8226b299b308beaf2b9cd3fb49212dbd13ec&amp;dn=Tears+of+Steel+(SPA)">Tears of Steel (page has its own click handler)</a>
+    <p class="hint">Expect: toast, and the page's handler (which would write below) does not run. <span id="spa-out"></span></p>
+  </li>
+
+  <li>
+    <h2>Bare info hash in text</h2>
+    <p>Select just the hash, right-click, choose <em>Send to Real-Debrid</em>:</p>
+    <p><span class="hash">08ada5a7a6183aae1e09d831df6748d566095a10</span></p>
+    <p class="hint">Expect: toast in this tab (context menu → <code>START_IN_TAB</code>).</p>
+  </li>
+
+  <li>
+    <h2>Inside an iframe</h2>
+    <iframe title="Magnet in a frame" width="100%" height="90" style="border:1px solid var(--line);border-radius:8px"
+      srcdoc="&lt;body style='font:14px system-ui;margin:12px'&gt;&lt;a href='magnet:?xt=urn:btih:c9e15763f722f23e98a29decdfae341b98d53056&amp;amp;dn=Cosmos+Laundromat+(iframe)'&gt;Cosmos Laundromat (in an iframe)&lt;/a&gt;&lt;/body&gt;"></iframe>
+    <p class="hint">Expect: click intercepted inside the frame; the toast renders in the frame.</p>
+  </li>
+
+  <li class="hostile">
+    <h2>Hostile page CSS and DOM</h2>
+    <p class="hint">This page styles <code>rds-siphon-toasts</code> and every unknown child of &lt;html&gt; with red Comic Sans, blur and 30% opacity. The toast must look normal. <button type="button" id="nuke">Remove unknown nodes from &lt;html&gt;</button> while a toast is open: it must come back.</p>
+  </li>
+</ol>
+
+<script>
+  // 2. Open shadow root
+  (() => {
+    const root = document.getElementById('shadow-host').attachShadow({ mode: 'open' });
+    const a = document.createElement('a');
+    a.href = 'magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel+(shadow+DOM)&tr=wss%3A%2F%2Ftracker.webtorrent.dev';
+    a.textContent = 'Sintel (inside a shadow root)';
+    const style = document.createElement('style');
+    style.textContent = 'a { color: rebeccapurple; font-weight: 600; }';
+    root.append(style, a);
+  })();
+
+  // 3. Dynamic link
+  setTimeout(() => {
+    const a = document.createElement('a');
+    a.href = 'magnet:?xt=urn:btih:c9e15763f722f23e98a29decdfae341b98d53056&dn=Cosmos+Laundromat+(dynamic)';
+    a.textContent = 'Cosmos Laundromat (added after 1 s)';
+    document.getElementById('dynamic').replaceChildren(a);
+  }, 1000);
+
+  // 10. A page handler that would hijack the click
+  document.getElementById('spa').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('spa-out').textContent = ' ✗ page handler ran';
+  });
+
+  // 13. Remove anything that is not head/body from <html>
+  document.getElementById('nuke').addEventListener('click', () => {
+    for (const el of [...document.documentElement.children]) {
+      if (el !== document.head && el !== document.body) el.remove();
+    }
+  });
+</script>
+</body>
+</html>

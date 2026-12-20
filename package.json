@@ -1,0 +1,9 @@
+{
+  "name": "rd-siphon",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension bridging magnet links with Real-Debrid. No build step; load ./extension unpacked.",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

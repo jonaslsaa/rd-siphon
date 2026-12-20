@@ -1,0 +1,189 @@
+<!doctype html>
+<!-- Review every popup state without loading the extension. Open from file://.
+     Each state is the real popup.html markup + popup.js in an iframe
+     (popup-frame.html) with a stubbed chrome object and fixture storage.
+     URL hash keeps the selection: #state=login-pending&theme=dark&view=all -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RD-Siphon popup preview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #e9ebef;
+        --panel: #ffffff;
+        --text: #0f1115;
+        --muted: #5c6370;
+        --line: rgba(15, 17, 21, 0.1);
+        --active: #0a9d6c;
+        --active-soft: rgba(10, 157, 108, 0.12);
+        --frame-shadow: 0 1px 2px rgba(15, 17, 21, 0.08), 0 18px 40px -12px rgba(15, 17, 21, 0.3);
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #0e0f12;
+        --panel: #17181c;
+        --text: #f2f3f5;
+        --muted: #a4a9b3;
+        --line: rgba(255, 255, 255, 0.09);
+        --active: #34d399;
+        --active-soft: rgba(52, 211, 153, 0.14);
+        --frame-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 40px -12px rgba(0, 0, 0, 0.8);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root[data-theme='system'] {
+          color-scheme: dark;
+          --bg: #0e0f12;
+          --panel: #17181c;
+          --text: #f2f3f5;
+          --muted: #a4a9b3;
+          --line: rgba(255, 255, 255, 0.09);
+          --active: #34d399;
+          --active-soft: rgba(52, 211, 153, 0.14);
+          --frame-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        display: grid;
+        grid-template-columns: 230px 1fr;
+      }
+      aside {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: auto;
+        padding: 18px 14px;
+        background: var(--panel);
+        border-right: 1px solid var(--line);
+      }
+      h1 {
+        margin: 0 0 14px;
+        font-size: 14px;
+      }
+      h2 {
+        margin: 16px 0 6px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .seg {
+        display: flex;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      .seg button,
+      .states button {
+        flex: 1;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        padding: 6px 8px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .seg button {
+        text-align: center;
+      }
+      .states {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      button[aria-pressed='true'] {
+        background: var(--active-soft);
+        color: var(--active);
+        font-weight: 600;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--active);
+        outline-offset: 1px;
+      }
+      .tools {
+        display: flex;
+        gap: 6px;
+        margin-top: 16px;
+      }
+      .tools button {
+        flex: 1;
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+      }
+      main {
+        padding: 28px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 28px 24px;
+      }
+      figure {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      iframe {
+        display: block;
+        width: 340px;
+        height: 200px;
+        border: 0;
+        border-radius: 10px;
+        box-shadow: var(--frame-shadow);
+        background: transparent;
+        transition: height 160ms ease;
+      }
+      .hint {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h1>RD-Siphon popup</h1>
+      <h2>Theme</h2>
+      <div class="seg" id="theme" role="group" aria-label="Theme">
+        <button type="button" data-value="system">System</button>
+        <button type="button" data-value="light">Light</button>
+        <button type="button" data-value="dark">Dark</button>
+      </div>
+      <h2>View</h2>
+      <div class="seg" id="view" role="group" aria-label="View">
+        <button type="button" data-value="single">One state</button>
+        <button type="button" data-value="all">All states</button>
+      </div>
+      <div id="states"></div>
+      <div class="tools"><button type="button" id="reload">Replay state</button></div>
+      <p class="hint">
+        Interactions run against a fake background: Connect starts a login, a token containing “bad” is rejected, waiting jobs make progress, and card actions advance the job.
+      </p>
+    </aside>
+    <main id="stage"></main>
+
+    <script src="popup-fixtures.js"></script>
+    <script src="popup-preview.js"></script>
+  </body>
+</html>
