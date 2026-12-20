@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>RD-Siphon store screenshot</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--rds-bg-raised); color: var(--rds-text);
+         display: grid; grid-template-columns: 1fr 420px; align-items: center; gap: 40px; padding: 0 90px; box-sizing: border-box; }
+  h1 { font-size: 52px; line-height: 1.08; margin: 0 0 20px; letter-spacing: -0.02em; }
+  p { font-size: 22px; line-height: 1.45; color: var(--rds-text-muted); margin: 0; max-width: 520px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; font-size: 20px; margin-bottom: 44px; }
+  .brand img { width: 40px; height: 40px; }
+  #cards { display: flex; flex-direction: column; gap: 18px; zoom: 1.2; }
+  #cards > * { box-shadow: var(--rds-shadow); border-radius: var(--rds-radius); }
+</style>
+<div>
+  <div class="brand"><img src="../extension/icons/icon-128.png" alt="">RD-Siphon</div>
+  <h1 id="h"></h1>
+  <p id="p"></p>
+</div>
+<div id="cards"></div>
+<script src="../extension/src/shared/protocol.js"></script>
+<script src="../extension/src/shared/util.js"></script>
+<script src="../extension/src/ui/tokens.js"></script>
+<script src="../extension/src/ui/jobcard.js"></script>
+<script src="screenshot.js"></script>
