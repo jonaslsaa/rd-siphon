@@ -29,11 +29,42 @@
   }
 
   function safeDecode(s) {
+    const spaced = s.replace(/\+/g, ' ');
     try {
-      return decodeURIComponent(s.replace(/\+/g, ' '));
+      return decodeURIComponent(spaced);
     } catch {
-      return s;
+      return spaced; // stray % that is not an escape
     }
+  }
+
+  const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+  /**
+   * Turn a raw dn= value into display text. Sites often encode names twice
+   * (%2520) or leave HTML entities in them (&#39;, &amp;), so undo both.
+   */
+  function cleanName(raw) {
+    let s = safeDecode(raw);
+    for (let i = 0; i < 2 && /%[0-9a-f]{2}/i.test(s); i++) {
+      let next;
+      try {
+        next = decodeURIComponent(s);
+      } catch {
+        break;
+      }
+      if (next === s) break;
+      s = next;
+    }
+    for (let i = 0; i < 2; i++) {
+      const next = s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,6});/gi, (m, e) => {
+        if (e[0] !== '#') return ENTITIES[e.toLowerCase()] ?? m;
+        const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return code > 31 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+      });
+      if (next === s) break;
+      s = next;
+    }
+    return s.replace(/\s+/g, ' ').trim();
   }
 
   /**
@@ -58,7 +89,7 @@
         const m = /^urn:btih:([a-z0-9]+)$/i.exec(safeDecode(val));
         if (m) hash = normalizeHash(m[1]);
       } else if (key === 'dn' && !name) {
-        name = safeDecode(val).trim();
+        name = cleanName(val);
       }
     }
     if (!hash) return null;

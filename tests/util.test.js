@@ -40,3 +40,13 @@ test('fmt', () => {
   assert.equal(fmt.speed(2 * 1024 ** 2), '2.00 MB/s');
   assert.equal(fmt.days(86400 * 3 + 5), 3);
 });
+
+test('names are cleaned of double encoding and HTML entities', () => {
+  const n = (dn) => magnet.parse(`magnet:?xt=urn:btih:${HEX}&dn=${dn}`).name;
+  assert.equal(n('Tom%2520%2526%2520Jerry'), 'Tom & Jerry');
+  assert.equal(n('It%26%2339%3Bs+a+%26amp%3B+b'), "It's a & b");
+  assert.equal(n('Caf%C3%A9+%5B1080p%5D'), 'Café [1080p]');
+  assert.equal(n('A%26%23x27%3BB+%26amp%3B%2339%3B'), "A'B '");
+  assert.equal(n('100%25+legal'), '100% legal');
+  assert.equal(n('50%+off'), '50% off');
+});

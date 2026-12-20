@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RD-Siphon",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Click a magnet link, get a Real-Debrid direct download. Checks the cache, falls back to your torrent client.",
   "minimum_chrome_version": "120",
   "icons": {
